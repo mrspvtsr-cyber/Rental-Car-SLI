@@ -251,6 +251,34 @@ nav.col a::after{content:attr(data-t);position:absolute;left:calc(100% + 12px);t
 nav.col a:hover::after{opacity:1;transform:translateY(-50%)}
 }
 @media(max-width:800px){#nt{display:none}}
+.br{display:flex;align-items:center;gap:10px;margin:0 6px 18px;min-height:36px;padding-right:34px}
+.br h1{margin:0;font-size:15px;min-width:0;max-width:160px;overflow:hidden;text-overflow:ellipsis;transition:max-width .3s,opacity .2s}
+.logo,.av{flex:none;display:grid;place-items:center;overflow:hidden;font-style:normal;font-weight:700;background:var(--pr);color:#1D1D1F;user-select:none}
+.logo{width:36px;height:36px;border-radius:10px;font-size:14px}
+.logo img{width:100%;height:100%;object-fit:contain;background:#fff;padding:3px;box-sizing:border-box}
+.av{width:36px;height:36px;border-radius:50%;font-size:14px}
+.av img{width:100%;height:100%;object-fit:cover}
+.pf{position:absolute;left:12px;right:12px;bottom:14px;display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;background:var(--bg2);cursor:pointer;min-width:0}
+.pf .pt{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.25}
+.pf b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf small{font-size:12px;color:var(--mu)}
+.pf button{padding:3px 9px;font-size:12px}
+#nt{top:60px}
+.idg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.idb{display:flex;gap:14px;align-items:center}
+.idb small{display:block;color:var(--mu);font-size:12px;margin:2px 0 8px}
+.logo.big,.av.big{width:64px;height:64px;font-size:22px;border-radius:14px}
+.av.big{border-radius:50%}
+.idb input[type=file]{font-size:12px;max-width:190px;padding:5px}
+@media(max-height:620px){.pf{position:static;margin-top:12px}}
+@media(min-width:801px){
+nav.col .br{justify-content:center;gap:0;margin:0 0 14px;padding-right:0}
+nav.col .br h1{max-width:0;opacity:0}
+nav.col .pf{justify-content:center;padding:6px 0;background:none;gap:0}
+nav.col .pf .pt,nav.col .pf button{display:none}
+nav.col #nt{top:14px}
+}
+@media(max-width:800px){.br{margin:0 6px 0 0;padding:0}.br h1{display:none}.pf{position:static;background:none;padding:0;margin-left:8px;flex:none}.pf .pt,.pf button{display:none}.idg{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -340,9 +368,11 @@ return `<h2>Keuangan & laporan</h2><p class="sub">Pendapatan dan pengeluaran bul
 ${tb(['Tanggal','Keterangan','Jenis','Jumlah'],[...S.tx].sort((a,b)=>b.d.localeCompare(a.d)).map(t=>[fd(t.d),esc(t.t),t.j==='in'?bg('Masuk','ok'):bg('Keluar','wn'),rp(t.n)]))}</div>`},
 notifikasi(){const n=notifs();return `<h2>Notifikasi & alert</h2><p class="sub">${unread()} belum dibaca. Alert dibuat otomatis dari pajak, booking, GPS, dan jadwal sewa.</p><div class="box"><div class="fm"><button class="g" data-a="rdall">Tandai semua dibaca</button></div>${nl(n)}</div>`},
 pengaturan(){const s=S.set;return `<h2>Pengaturan admin</h2><p class="sub">Atur nama usaha, batas alert, dan tampilan.</p>
+<div class="box"><h3>Identitas usaha dan profil</h3><div class="idg"><div class="idb"><i class="logo big">${logoH()}</i><div><b>Logo perusahaan</b><small>PNG, JPG, atau SVG. Tampil di sidebar.</small><div class="fm"><input type="file" accept="image/*" data-up="logo" aria-label="Unggah logo perusahaan"><button class="g s" data-a="rmlogo">Hapus</button></div></div></div>
+<div class="idb"><i class="av big">${avH()}</i><div><b>Foto profil ${esc(S.admin||'Admin')}</b><small>Hanya untuk akun Anda.</small><div class="fm"><input type="file" accept="image/*" data-up="foto" aria-label="Unggah foto profil"><button class="g s" data-a="rmfoto">Hapus</button></div></div></div></div></div>
 <div class="box"><div class="fm"><label>Nama usaha<input id="sn" value="${esc(s.nama)}"></label><label>Pengingat pajak (hari)<input id="sh" type="number" min="1" value="${s.hari}"></label><label>Batas kecepatan (km/jam)<input id="ss" type="number" min="20" value="${s.speed}"></label><label>Tema<select id="st"><option value="auto" ${s.tema==='auto'?'selected':''}>Ikuti perangkat</option><option value="light" ${s.tema==='light'?'selected':''}>Terang</option><option value="dark" ${s.tema==='dark'?'selected':''}>Gelap</option></select></label></div>
 <div class="tg"><input id="sa" type="checkbox" ${s.notif?'checked':''}><label for="sa">Aktifkan notifikasi dan alert</label></div><button data-a="save">Simpan pengaturan</button></div>`}};
-function render(){if($('#lk'))return;const p=pg();const nvh=`<h1>${esc(S.set.nama)}</h1>`+R.map(([k,t])=>`<a href="#${k}" data-t="${t}" class="${k===p?'on':''}"><span class="l">${IC[k]}<span class="lt">${t}</span></span>${k==='notifikasi'&&unread()?`<span class="n">${unread()}</span>`:''}</a>`).join('')+(S.admin?`<div class="me">${esc(S.admin)}</div>`:'');const sg=unread()+'|'+S.admin+'|'+S.set.nama;if(sg!==window.NVS||!$('#nvl a')){window.NVS=sg;$('#nvl').innerHTML=nvh}document.querySelectorAll('#nv a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+p));let h=(V[p]||V.ringkasan)();if(EX[p]&&DL)h=h.replace('</p>','</p><div class="fm"><button class="g" data-a="exp">Ekspor CSV</button></div>');$('#mn').innerHTML=h;placePill();chartFx();h3fx()}
+function render(){if($('#lk'))return;const p=pg();const nvh=`<div class="br"><i class="logo">${logoH()}</i><h1>${esc(S.set.nama)}</h1></div>`+R.map(([k,t])=>`<a href="#${k}" data-t="${t}" class="${k===p?'on':''}"><span class="l">${IC[k]}<span class="lt">${t}</span></span>${k==='notifikasi'&&unread()?`<span class="n">${unread()}</span>`:''}</a>`).join('')+(S.admin?`<div class="pf" data-a="go:pengaturan" title="Profil dan pengaturan"><i class="av">${avH()}</i><span class="pt"><b>${esc(S.admin)}</b><small>${esc(S.role||'Admin')}</small></span></div>`:'');const sg=unread()+'|'+S.admin+'|'+S.set.nama;if(sg!==window.NVS||!$('#nvl a')){window.NVS=sg;$('#nvl').innerHTML=nvh}document.querySelectorAll('#nv a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+p));let h=(V[p]||V.ringkasan)();if(EX[p]&&DL)h=h.replace('</p>','</p><div class="fm"><button class="g" data-a="exp">Ekspor CSV</button></div>');$('#mn').innerHTML=h;placePill();chartFx();h3fx()}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
 const val=id=>$('#'+id).value.trim();
 const A={
@@ -360,6 +390,20 @@ save(){Object.assign(S.set,{nama:val('sn')||S.set.nama,hari:+$('#sh').value||30,
 A.th=v=>{S.set.tema=v;const r=document.documentElement;r.classList.add('thx');setTimeout(()=>r.classList.remove('thx'),400);tema();try{localStorage.setItem('rental-set',JSON.stringify(S.set))}catch(e){}if(pg()==='pengaturan')render();toast(v==='dark'?'Tema gelap':v==='light'?'Tema terang':'Tema mengikuti perangkat')};
 function navTog(){const nv=$('#nv'),c=nv.classList.toggle('col'),nt=$('#nt');nv.classList.add('anim');try{localStorage.setItem('rental-nav',c?'1':'0')}catch(e){}nt.setAttribute('aria-expanded',!c);nt.setAttribute('aria-label',c?'Lebarkan menu':'Ciutkan menu');clearTimeout(navTog.t);navTog.t=setTimeout(()=>{const p=$('#pill');p.style.transition='none';placePill();void p.offsetWidth;p.style.transition='';nv.classList.remove('anim')},420)}
 A.nt=navTog;
+const okimg=x=>typeof x==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(x);
+const ini=n=>(String(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('')||'?').toUpperCase();
+const uid=()=>S.uid||'admin';
+const logoH=()=>okimg(S.set.logo)?`<img src="${S.set.logo}" alt="Logo perusahaan">`:esc(ini(S.set.nama));
+const avH=()=>{const f=S.set.fotos&&S.set.fotos[uid()];return okimg(f)?`<img src="${f}" alt="Foto profil">`:esc(ini(S.admin))};
+const saveSet=()=>{try{localStorage.setItem('rental-set',JSON.stringify(S.set))}catch(e){}persist()};
+function upImg(inp){const f=inp.files&&inp.files[0],kind=inp.dataset.up;inp.value='';if(!f)return;if(!/^image\//.test(f.type))return toast('Pilih file gambar');if(f.size>5e6)return toast('Ukuran file maksimal 5 MB');const im=new Image(),u=URL.createObjectURL(f);
+im.onload=()=>{URL.revokeObjectURL(u);const logo=kind==='logo',M=logo?256:160,c=document.createElement('canvas');let sw=im.naturalWidth||im.width,sh=im.naturalHeight||im.height,sx=0,sy=0;if(!sw||!sh)return toast('Gambar tidak terbaca');if(!logo){const m=Math.min(sw,sh);sx=(sw-m)/2;sy=(sh-m)/2;sw=sh=m}const k=Math.min(1,M/Math.max(sw,sh));c.width=Math.round(sw*k);c.height=Math.round(sh*k);const x=c.getContext('2d');let d;
+if(logo){x.drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);d=c.toDataURL('image/png');if(d.length>150000){x.globalCompositeOperation='destination-over';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);d=c.toDataURL('image/jpeg',.85)}}else{x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',.85)}
+if(logo)S.set.logo=d;else{S.set.fotos=S.set.fotos||{};S.set.fotos[uid()]=d}saveSet();window.NVS=null;render();toast(logo?'Logo diperbarui':'Foto profil diperbarui')};
+im.onerror=()=>{URL.revokeObjectURL(u);toast('Gambar tidak bisa dibaca')};im.src=u}
+A.rmlogo=()=>{delete S.set.logo;saveSet();window.NVS=null;render();toast('Logo dihapus')};
+A.rmfoto=()=>{if(S.set.fotos)delete S.set.fotos[uid()];saveSet();window.NVS=null;render();toast('Foto profil dihapus')};
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.up)upImg(t)});
 A.thx=()=>A.th(isDark()?'light':'dark');
 document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const i=a.dataset.a.indexOf(':'),k=i<0?a.dataset.a:a.dataset.a.slice(0,i),v=i<0?'':a.dataset.a.slice(i+1);A[k]&&(A[k](v),persist())});
 document.addEventListener('input',e=>{if(e.target.id==='rq'){S.q=e.target.value;$('#rt').innerHTML=tb(['Nama','HP','Kota','Total sewa','Status',''],rrows())}});
@@ -396,7 +440,7 @@ A.exp=()=>{const x=EX[pg()];if(!x||!DL)return toast('Ekspor belum tersedia di ta
 function persist(){if(!DBR||!loaded)return;clearTimeout(saveT);saveT=setTimeout(()=>{const d={};KEYS.forEach(k=>d[k]=S[k]);DBR.set(JSON.parse(JSON.stringify(d))).catch(()=>toast('Data gagal disimpan'))},500)}
 function lock(h,t){$('#lk').innerHTML=`<div><h2>${h}</h2><p class="sub">${t}</p></div>`}
 DL={save:o=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o.data],{type:'text/csv'}));a.download=o.filename;a.click();return Promise.resolve()}};
-tema();$('#lk').remove();S.admin='Mode demo: data contoh';render();
+tema();$('#lk').remove();S.admin='Admin Demo';S.uid='demo';S.role='Mode demo (data contoh)';render();
 </script>
 </body>
 </html>
